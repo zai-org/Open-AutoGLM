@@ -22,7 +22,7 @@ def run_cli(device_type: str, *args: str) -> subprocess.CompletedProcess[str]:
     )
 
 
-@pytest.mark.parametrize("device_type", ["andriod", ""])
+@pytest.mark.parametrize("device_type", ["invalid", ""])
 def test_invalid_device_type_environment_value_is_rejected(device_type: str) -> None:
     result = run_cli(device_type)
 
@@ -32,7 +32,7 @@ def test_invalid_device_type_environment_value_is_rejected(device_type: str) -> 
 
 
 def test_explicit_device_type_overrides_invalid_environment_value() -> None:
-    result = run_cli("andriod", "--device-type", "adb")
+    result = run_cli("invalid", "--device-type", "adb")
 
     assert result.returncode == 0
     assert "Supported Android apps:" in result.stdout
