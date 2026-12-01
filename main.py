@@ -521,7 +521,13 @@ Examples:
         help="Task to execute (interactive mode if not provided)",
     )
 
-    return parser.parse_args()
+    args = parser.parse_args()
+    if args.device_type not in {"adb", "hdc", "ios"}:
+        parser.error(
+            "invalid PHONE_AGENT_DEVICE_TYPE value "
+            f"{args.device_type!r}; choose from 'adb', 'hdc', or 'ios'"
+        )
+    return args
 
 
 def handle_ios_device_commands(args) -> bool:
