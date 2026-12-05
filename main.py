@@ -521,7 +521,20 @@ Examples:
         help="Task to execute (interactive mode if not provided)",
     )
 
-    return parser.parse_args()
+    args = parser.parse_args()
+
+    # argparse validates `choices` only against values passed on the command
+    # line, not against the `default`. An invalid PHONE_AGENT_DEVICE_TYPE value
+    # therefore slips through as the default and is later silently coerced to
+    # the iOS backend by the `else` branches below. Validate it explicitly so
+    # that a bad environment value is rejected just like a bad --device-type.
+    if args.device_type not in {"adb", "hdc", "ios"}:
+        parser.error(
+            f"invalid --device-type value {args.device_type!r} "
+            "(from PHONE_AGENT_DEVICE_TYPE); choose from 'adb', 'hdc', 'ios'"
+        )
+
+    return args
 
 
 def handle_ios_device_commands(args) -> bool:
