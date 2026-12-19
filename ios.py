@@ -25,6 +25,7 @@ from openai import OpenAI
 from phone_agent.agent_ios import IOSAgentConfig, IOSPhoneAgent
 from phone_agent.config.apps_ios import list_supported_apps
 from phone_agent.model import ModelConfig
+from phone_agent.stagnation import StagnationConfig
 from phone_agent.xctest import XCTestConnection, list_devices
 
 
@@ -309,6 +310,21 @@ Examples:
         help="Maximum steps per task",
     )
 
+    parser.add_argument(
+        "--disable-stagnation-detection",
+        action="store_true",
+        default=os.getenv("PHONE_AGENT_DISABLE_STAGNATION_DETECTION", "").lower()
+        in ("1", "true", "yes"),
+        help="Disable repetition and stagnation detection guard",
+    )
+
+    parser.add_argument(
+        "--max-stagnant-steps",
+        type=int,
+        default=int(os.getenv("PHONE_AGENT_MAX_STAGNANT_STEPS", "3")),
+        help="Consecutive unchanged-screen UI actions before stopping (default: 3)",
+    )
+
     # iOS Device options
     parser.add_argument(
         "--device-id",
@@ -485,6 +501,10 @@ def main():
         device_id=args.device_id,
         verbose=not args.quiet,
         lang=args.lang,
+        stagnation_config=StagnationConfig(
+            enabled=not args.disable_stagnation_detection,
+            max_stagnant_steps=args.max_stagnant_steps,
+        ),
     )
 
     # Create iOS agent
