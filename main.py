@@ -30,6 +30,7 @@ from phone_agent.config.apps_harmonyos import list_supported_apps as list_harmon
 from phone_agent.config.apps_ios import list_supported_apps as list_ios_apps
 from phone_agent.device_factory import DeviceType, get_device_factory, set_device_type
 from phone_agent.model import ModelConfig
+from phone_agent.stagnation import StagnationConfig
 from phone_agent.xctest import XCTestConnection
 from phone_agent.xctest import list_devices as list_ios_devices
 
@@ -430,6 +431,21 @@ Examples:
         help="Maximum steps per task",
     )
 
+    parser.add_argument(
+        "--disable-stagnation-detection",
+        action="store_true",
+        default=os.getenv("PHONE_AGENT_DISABLE_STAGNATION_DETECTION", "").lower()
+        in ("1", "true", "yes"),
+        help="Disable repetition and stagnation detection guard",
+    )
+
+    parser.add_argument(
+        "--max-stagnant-steps",
+        type=int,
+        default=int(os.getenv("PHONE_AGENT_MAX_STAGNANT_STEPS", "3")),
+        help="Consecutive unchanged-screen UI actions before stopping (default: 3)",
+    )
+
     # Device options
     parser.add_argument(
         "--device-id",
@@ -752,6 +768,11 @@ def main():
         lang=args.lang,
     )
 
+    stagnation_config = StagnationConfig(
+        enabled=not args.disable_stagnation_detection,
+        max_stagnant_steps=args.max_stagnant_steps,
+    )
+
     if device_type == DeviceType.IOS:
         # Create iOS agent
         agent_config = IOSAgentConfig(
@@ -760,6 +781,7 @@ def main():
             device_id=args.device_id,
             verbose=not args.quiet,
             lang=args.lang,
+            stagnation_config=stagnation_config,
         )
 
         agent = IOSPhoneAgent(
@@ -773,6 +795,7 @@ def main():
             device_id=args.device_id,
             verbose=not args.quiet,
             lang=args.lang,
+            stagnation_config=stagnation_config,
         )
 
         agent = PhoneAgent(
