@@ -111,8 +111,8 @@ class ActionHandler:
         self, element: list[int], screen_width: int, screen_height: int
     ) -> tuple[int, int]:
         """Convert relative coordinates (0-1000) to absolute pixels."""
-        x = int(element[0] / 1000 * screen_width)
-        y = int(element[1] / 1000 * screen_height)
+        x = min(max(int(element[0] / 1000 * screen_width), 0), max(screen_width - 1, 0))
+        y = min(max(int(element[1] / 1000 * screen_height), 0), max(screen_height - 1, 0))
         return x, y
 
     def _handle_launch(self, action: dict, width: int, height: int) -> ActionResult:
