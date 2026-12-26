@@ -29,6 +29,7 @@ from phone_agent.config.apps import list_supported_apps
 from phone_agent.config.apps_harmonyos import list_supported_apps as list_harmonyos_apps
 from phone_agent.config.apps_ios import list_supported_apps as list_ios_apps
 from phone_agent.device_factory import DeviceType, get_device_factory, set_device_type
+from phone_agent.hdc.connection import parse_hdc_targets
 from phone_agent.model import ModelConfig
 from phone_agent.xctest import XCTestConnection
 from phone_agent.xctest import list_devices as list_ios_devices
@@ -138,8 +139,7 @@ def check_system_requirements(
             result = subprocess.run(
                 ["hdc", "list", "targets"], capture_output=True, text=True, timeout=10
             )
-            lines = result.stdout.strip().split("\n")
-            devices = [line for line in lines if line.strip()]
+            devices = parse_hdc_targets(result.stdout or "")
         else:  # IOS
             ios_devices = list_ios_devices()
             devices = [d.device_id for d in ios_devices]

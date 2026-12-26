@@ -44,6 +44,22 @@ def set_hdc_verbose(verbose: bool):
     _HDC_VERBOSE = verbose
 
 
+def parse_hdc_targets(output: str) -> list[str]:
+    """Extract connected target IDs from ``hdc list targets`` output.
+
+    When no device is connected HDC prints ``[Empty]`` and exits with status 0.
+    It can also print bracketed diagnostic lines such as ``[Info]``,
+    ``[Warning]`` or ``[Fail]``. None of those are device IDs.
+    """
+    targets = []
+    for line in output.splitlines():
+        target = line.strip()
+        if not target or target.startswith("["):
+            continue
+        targets.append(target)
+    return targets
+
+
 class ConnectionType(Enum):
     """Type of HDC connection."""
 
@@ -178,13 +194,9 @@ class HDCConnection:
             )
 
             devices = []
-            for line in result.stdout.strip().split("\n"):
-                if not line.strip():
-                    continue
-
+            for device_id in parse_hdc_targets(result.stdout or ""):
                 # HDC output format: device_id (status)
                 # Example: "192.168.1.100:5555" or "FMR0223C13000649"
-                device_id = line.strip()
 
                 # Determine connection type
                 if ":" in device_id:
