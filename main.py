@@ -564,6 +564,8 @@ def handle_ios_device_commands(args) -> bool:
         print("Pairing with iOS device...")
         success, message = conn.pair_device(args.device_id)
         print(f"{'✓' if success else '✗'} {message}")
+        if not success:
+            sys.exit(1)
         return True
 
     # Handle --wda-status
@@ -642,10 +644,11 @@ def handle_device_commands(args) -> bool:
         print(f"Connecting to {args.connect}...")
         success, message = conn.connect(args.connect)
         print(f"{'✓' if success else '✗'} {message}")
-        if success:
-            # Set as default device
-            args.device_id = args.connect
-        return not success  # Continue if connection succeeded
+        if not success:
+            sys.exit(1)
+        # Set as default device
+        args.device_id = args.connect
+        return False  # Continue after a successful connection
 
     # Handle --disconnect
     if args.disconnect:
@@ -665,17 +668,18 @@ def handle_device_commands(args) -> bool:
 
         success, message = conn.enable_tcpip(port, args.device_id)
         print(f"{'✓' if success else '✗'} {message}")
+        if not success:
+            sys.exit(1)
 
-        if success:
-            # Try to get device IP
-            ip = conn.get_device_ip(args.device_id)
-            if ip:
-                print(f"\nYou can now connect remotely using:")
-                print(f"  python main.py --connect {ip}:{port}")
-                print(f"\nOr via ADB directly:")
-                print(f"  adb connect {ip}:{port}")
-            else:
-                print("\nCould not determine device IP. Check device WiFi settings.")
+        # Try to get device IP
+        ip = conn.get_device_ip(args.device_id)
+        if ip:
+            print(f"\nYou can now connect remotely using:")
+            print(f"  python main.py --connect {ip}:{port}")
+            print(f"\nOr via ADB directly:")
+            print(f"  adb connect {ip}:{port}")
+        else:
+            print("\nCould not determine device IP. Check device WiFi settings.")
         return True
 
     return False
