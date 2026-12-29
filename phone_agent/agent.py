@@ -8,7 +8,7 @@ from typing import Any, Callable
 from phone_agent.actions import ActionHandler
 from phone_agent.actions.handler import do, finish, parse_action
 from phone_agent.config import get_messages, get_system_prompt
-from phone_agent.device_factory import get_device_factory
+from phone_agent.device_factory import DeviceFactory, DeviceType, get_device_factory
 from phone_agent.model import ModelClient, ModelConfig
 from phone_agent.model.client import MessageBuilder
 
@@ -22,6 +22,7 @@ class AgentConfig:
     lang: str = "cn"
     system_prompt: str | None = None
     verbose: bool = True
+    device_type: DeviceType | None = None
 
     def __post_init__(self):
         if self.system_prompt is None:
@@ -71,11 +72,19 @@ class PhoneAgent:
         self.model_config = model_config or ModelConfig()
         self.agent_config = agent_config or AgentConfig()
 
+        # Keep screen reads and actions on the same backend even if the default changes.
+        device_type = self.agent_config.device_type
+        self.device_factory = (
+            DeviceFactory(device_type)
+            if device_type is not None
+            else get_device_factory()
+        )
         self.model_client = ModelClient(self.model_config)
         self.action_handler = ActionHandler(
             device_id=self.agent_config.device_id,
             confirmation_callback=confirmation_callback,
             takeover_callback=takeover_callback,
+            device_factory=self.device_factory,
         )
 
         self._context: list[dict[str, Any]] = []
@@ -140,9 +149,8 @@ class PhoneAgent:
         self._step_count += 1
 
         # Capture current screen state
-        device_factory = get_device_factory()
-        screenshot = device_factory.get_screenshot(self.agent_config.device_id)
-        current_app = device_factory.get_current_app(self.agent_config.device_id)
+        screenshot = self.device_factory.get_screenshot(self.agent_config.device_id)
+        current_app = self.device_factory.get_current_app(self.agent_config.device_id)
 
         # Build messages
         if is_first:
