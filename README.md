@@ -528,11 +528,13 @@ from phone_agent.agent import AgentConfig
 
 config = AgentConfig(
     max_steps=100,  # 每个任务最大步数
-    device_id=None,  # ADB 设备 ID(None 为自动检测)
+    device_id=None,  # ADB 或 HDC 设备 ID (None 为自动检测)
     lang="cn",  # 语言选择：cn(中文)或 en(英文)
     verbose=True,  # 打印调试信息(包括思考过程和执行动作)
 )
 ```
+
+同时使用 Android 和鸿蒙设备时，从 `phone_agent.device_factory` 导入 `DeviceType`，为每个 `AgentConfig` 分别指定 `device_type=DeviceType.ADB` 或 `device_type=DeviceType.HDC`。省略该参数时，`PhoneAgent` 使用创建时的默认设备类型，之后调用 `set_device_type()` 不会影响已有实例。iOS 设备请使用 `IOSPhoneAgent`。
 
 ### Verbose 模式输出
 

@@ -468,11 +468,13 @@ from phone_agent.agent import AgentConfig
 
 config = AgentConfig(
     max_steps=100,  # Maximum steps per task
-    device_id=None,  # ADB device ID (None for auto-detect)
+    device_id=None,  # ADB or HDC device ID (None for auto-detect)
     lang="en",  # Language: cn (Chinese) or en (English)
     verbose=True,  # Print debug info (including thinking process and actions)
 )
 ```
+
+To run Android and HarmonyOS agents together, import `DeviceType` from `phone_agent.device_factory` and set `device_type=DeviceType.ADB` or `device_type=DeviceType.HDC` in each `AgentConfig`. If omitted, `PhoneAgent` keeps the default selected at construction. Later calls to `set_device_type()` leave existing agents unchanged. Use `IOSPhoneAgent` for iOS.
 
 ### Verbose Mode Output
 
